@@ -240,6 +240,14 @@ For **Vercel**, use the Vite preset, the repository root `./`, build command `np
 
 For **Netlify** or another static host, publish `dist/` after running the build. Netlify uses the bundled `public/_redirects` rule. On another host, configure it to serve existing assets and fall back to `index.html` for app routes. Edit files in `src/` and `public/` and rebuild each time. Vite regenerates `dist/`.
 
+### Deploy on GitHub Pages
+
+1. Open **Settings → Pages** for the repository.
+2. Under **Build and deployment**, set **Source** to **GitHub Actions**. GitHub must allow Pages for the repository and account plan.
+3. Open **Actions → Deploy portfolio to GitHub Pages → Run workflow** and select `main`. Later pushes to `main` trigger it automatically. The successful deploy job displays the site URL.
+
+The workflow builds for the path reported by GitHub Pages, such as `/creation/`, and prepares HTML entry points for the existing pages and project details. Set the deployment source to GitHub Actions so a branch-based Pages build does not try to publish the React source files.
+
 ### If an edit does not appear
 
 | Symptom | What to check |

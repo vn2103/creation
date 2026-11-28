@@ -3,6 +3,7 @@ import { Asterisk } from 'lucide-react'
 import gsap from 'gsap'
 import { certifications, current, education, experience, featuredProjects, profile, skills } from './content'
 import { Action, Feature, Meta, Portrait, ScrollLink, Section, number, useParallax } from './ui'
+import { publicPath } from './publicPath'
 
 export function Capabilities() {
   return <div className="ledger">{skills.map(([title, text], index) => <details key={title}>
@@ -33,16 +34,16 @@ export function Certifications() {
   }, [selected])
   return <><div className="list">{certifications.map(cert => <article key={cert.title}><p className="kicker">{cert.date}</p><div><h3>{cert.title}</h3><p>{cert.description}</p><p>{cert.issuer}</p>
     {cert.document && <button className="action" onClick={() => setSelected(cert)}>Preview certificate</button>}
-    {cert.credential && <a href={cert.credential}>Verify credential</a>}</div>
-    {cert.thumbnail && <img src={cert.thumbnail} alt={`${cert.title} thumbnail`} loading="lazy" />}
+    {cert.credential && <a href={publicPath(cert.credential)}>Verify credential</a>}</div>
+    {cert.thumbnail && <img src={publicPath(cert.thumbnail)} alt={`${cert.title} thumbnail`} loading="lazy" />}
   </article>)}</div><dialog ref={preview} className="document-dialog" onClose={() => setSelected(null)} aria-label="Certificate preview">
-    {selected && <><button className="action" autoFocus onClick={() => preview.current.close()}>Close preview</button><iframe src={selected.document} title={selected.title} /></>}
+    {selected && <><button className="action" autoFocus onClick={() => preview.current.close()}>Close preview</button><iframe src={publicPath(selected.document)} title={selected.title} /></>}
   </dialog></>
 }
 
 export function Personal() {
   return profile.personal.length > 0 && <Section label="08 / MORE THAN A RESUME" title={<>HUMAN, <em>AFTER ALL.</em></>}>
-    <div className="personal">{profile.personal.map(item => <article key={item.title}>{item.image && <img src={item.image} alt={item.imageAlt || ''} loading="lazy" />}<h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
+    <div className="personal">{profile.personal.map(item => <article key={item.title}>{item.image && <img src={publicPath(item.image)} alt={item.imageAlt || ''} loading="lazy" />}<h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
   </Section>
 }
 

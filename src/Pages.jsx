@@ -4,6 +4,7 @@ import { Route, Routes, useParams, useSearchParams } from 'react-router-dom'
 import { featuredProjects, profile, projects, services, servicesAvailable } from './content'
 import { Action, Artwork, Feature, Meta, PageHead, Portrait, Section, SocialLinks, Tags, number } from './ui'
 import { Capabilities, Certifications, Education, Experience, Personal } from './Home'
+import { publicPath } from './publicPath'
 
 const TechnicalMarkdown = lazy(() => import('./TechnicalMarkdown'))
 
@@ -49,8 +50,8 @@ function Detail() {
       <section className="detail-row"><h2>Overview</h2><div><p>{item.objective || item.description}</p>{item.collaborator && <p>Collaboration with {item.collaborator}.</p>}{item.date && <p>{item.date}</p>}{item.updated && <p>Updated <time dateTime={item.updated}>{item.updated}</time></p>}</div></section>
       {item.architecture && <section className="detail-row"><h2>System overview</h2><ol className="flow" aria-label="Conceptual architecture">{item.architecture.map((step,i) => <li key={step}>{i > 0 && <ArrowRight size={16} aria-hidden="true" />}{step}</li>)}</ol></section>}
       {[['Implementation',item.implementation], ['Individual contribution',item.contribution], ['Testing and results',item.results], ['Observations',item.observations]].filter(([,text]) => text).map(([title,text]) => <section className="detail-row" key={title}><h2>{title}</h2><div><Suspense fallback={<p>Loading details…</p>}><TechnicalMarkdown>{text}</TechnicalMarkdown></Suspense></div></section>)}
-      {item.gallery?.length > 0 && <section className="detail-row"><h2>Project media</h2><div className="detail-gallery">{item.gallery.map(asset => asset.type === 'video' ? <video key={asset.src} controls preload="none" src={asset.src} aria-label={asset.alt} /> : <img key={asset.src} src={asset.src} alt={asset.alt} loading="lazy" />)}</div></section>}
-      {item.resources?.length > 0 && <section className="detail-row"><h2>Resources</h2><ul>{item.resources.map(resource => <li key={resource.href}><a href={resource.href}>{resource.label}</a></li>)}</ul></section>}
+      {item.gallery?.length > 0 && <section className="detail-row"><h2>Project media</h2><div className="detail-gallery">{item.gallery.map(asset => asset.type === 'video' ? <video key={asset.src} controls preload="none" src={publicPath(asset.src)} aria-label={asset.alt} /> : <img key={asset.src} src={publicPath(asset.src)} alt={asset.alt} loading="lazy" />)}</div></section>}
+      {item.resources?.length > 0 && <section className="detail-row"><h2>Resources</h2><ul>{item.resources.map(resource => <li key={resource.href}><a href={publicPath(resource.href)}>{resource.label}</a></li>)}</ul></section>}
       {related.length > 0 && <section className="detail-row"><h2>Related work</h2><div className="inline-links">{related.map(project => <Action key={project.slug} to={`/work/${project.slug}`}>{project.title}</Action>)}</div></section>}
       <nav className="detail-nav" aria-label="Related projects">
         <Action to="/work">Back to work</Action>
@@ -104,7 +105,7 @@ function Contact() {
 
 function Resume() {
   return <><Meta title="Résumé" /><PageHead label="RÉSUMÉ / PROFILE" title={<>ENGINEERING <em>PROFILE.</em></>} /><section className="wrap page-body"><p className="short-copy">{profile.introduction}</p>
-    {profile.resume ? <><a className="action" href={profile.resume} download>Download PDF</a><iframe className="resume-frame" src={profile.resume} title="Vinit Bagde résumé" /></> : <p>The résumé PDF is currently unavailable. Contact me for a copy.</p>}
+    {profile.resume ? <><a className="action" href={publicPath(profile.resume)} download>Download PDF</a><iframe className="resume-frame" src={publicPath(profile.resume)} title="Vinit Bagde résumé" /></> : <p>The résumé PDF is currently unavailable. Contact me for a copy.</p>}
     <div className="inline-links"><a className="action" href={`mailto:${profile.email}`}>Email</a><SocialLinks /><Action to="/contact">Contact</Action></div></section></>
 }
 

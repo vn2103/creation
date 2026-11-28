@@ -6,22 +6,24 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { navigation, profile } from './content'
 import intro from './opening.module.css'
+import { publicPath } from './publicPath'
 
 gsap.registerPlugin(ScrollTrigger)
 export const number = index => String(index + 1).padStart(2, '0')
 
 export function Meta({ title, description = 'Embedded systems, electronics and connected products. The engineering portfolio of Vinit Bagde.' }) {
   const { pathname } = useLocation()
-  const site = import.meta.env.VITE_SITE_URL
+  const origin = import.meta.env.VITE_SITE_URL
+  const site = origin && origin.replace(/\/$/, '') + '/'
   return <Helmet>
     <title>{title ? `${title} — Vinit Bagde` : 'Vinit Bagde — Engineering Portfolio'}</title>
     <meta name="description" content={description} />
     <meta property="og:title" content={title ? `${title} — Vinit Bagde` : 'Vinit Bagde — Engineering Portfolio'} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content="website" />
-    {site && <link rel="canonical" href={new URL(pathname, site).href} />}
-    {site && <meta property="og:url" content={new URL(pathname, site).href} />}
-    {site && <meta property="og:image" content={new URL('/images/portraits/intro-portrait.webp', site).href} />}
+    {site && <link rel="canonical" href={new URL(pathname.slice(1), site).href} />}
+    {site && <meta property="og:url" content={new URL(pathname.slice(1), site).href} />}
+    {site && <meta property="og:image" content={new URL('images/portraits/intro-portrait.webp', site).href} />}
   </Helmet>
 }
 
@@ -35,7 +37,7 @@ export function Action({ to, children, ...props }) {
 
 export function Portrait({ type, className, decorative = false }) {
   return <figure className={className} data-portrait>
-    <img src={`/images/portraits/${type}-portrait.webp`} alt={decorative ? '' : 'Silhouette viewed from behind'} fetchPriority="high" width={type === 'intro' ? 1200 : 800} height={type === 'intro' ? 800 : 1000} />
+    <img src={publicPath(`/images/portraits/${type}-portrait.webp`)} alt={decorative ? '' : 'Silhouette viewed from behind'} fetchPriority="high" width={type === 'intro' ? 1200 : 800} height={type === 'intro' ? 800 : 1000} />
   </figure>
 }
 
@@ -357,7 +359,7 @@ export function Tags({ items = [] }) {
 }
 export function Artwork({ item, index = 0, eager = false }) {
   return <figure className={`artwork art-${index % 3}${item.illustrative ? ' artwork-illustrative' : ''}`}>
-    {item.image ? <img src={item.image} alt={item.illustrative ? 'Illustrative printed circuit board' : item.imageAlt || item.title} loading={eager ? 'eager' : 'lazy'} /> : <div className="art-diagram" aria-hidden="true"><div /><div /><div /><span>{number(index)}</span></div>}
+    {item.image ? <img src={publicPath(item.image)} alt={item.illustrative ? 'Illustrative printed circuit board' : item.imageAlt || item.title} loading={eager ? 'eager' : 'lazy'} /> : <div className="art-diagram" aria-hidden="true"><div /><div /><div /><span>{number(index)}</span></div>}
     {(!item.image || item.illustrative) && <figcaption>{item.image ? 'Illustrative image' : 'Concept graphic'}</figcaption>}
   </figure>
 }
