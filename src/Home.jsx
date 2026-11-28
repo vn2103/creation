@@ -1,8 +1,7 @@
 import React, { useLayoutEffect, useRef } from 'react'
 import { Asterisk } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import gsap from 'gsap'
-import { articles, certifications, current, education, experience, experiments, profile, projects, skills } from './content'
+import { certifications, current, education, experience, featuredProjects, profile, skills } from './content'
 import { Action, Feature, Meta, Portrait, ScrollLink, Section, number, useParallax } from './ui'
 
 export function Capabilities() {
@@ -42,7 +41,7 @@ export function Certifications() {
 }
 
 export function Personal() {
-  return profile.personal.length > 0 && <Section label="10 / MORE THAN A RESUME" title={<>HUMAN, <em>AFTER ALL.</em></>}>
+  return profile.personal.length > 0 && <Section label="08 / MORE THAN A RESUME" title={<>HUMAN, <em>AFTER ALL.</em></>}>
     <div className="personal">{profile.personal.map(item => <article key={item.title}>{item.image && <img src={item.image} alt={item.imageAlt || ''} loading="lazy" />}<h3>{item.title}</h3><p>{item.text}</p></article>)}</div>
   </Section>
 }
@@ -69,15 +68,6 @@ function HomeHero() {
   </header>
 }
 
-export const readingTime = article => Math.max(1, Math.ceil(article.body.trim().split(/\s+/).length / 220))
-
-export function ArticleRows({ items }) {
-  if (!items.length) return <p className="empty">There are no published articles here yet.</p>
-  return <div className="list">{items.map(article => <article key={article.slug}><p className="kicker">{article.category} · {readingTime(article)} min</p><div><h3><Link to={`/journal/${article.slug}`}>{article.title}</Link></h3><p>{article.description}</p><time className="kicker" dateTime={article.date}>{article.date}</time></div><Action to={`/journal/${article.slug}`}>Read article</Action></article>)}</div>
-}
-
-export const publishedArticles = () => articles.filter(article => article.published && article.date && article.date <= new Date().toISOString().slice(0, 10)).sort((a,b) => b.date.localeCompare(a.date))
-
 export default function Home() {
   return <>
     <Meta title="Home" />
@@ -86,20 +76,16 @@ export default function Home() {
       <div className="editorial"><div><p>{profile.introduction}</p><p>{profile.approach}</p><Action to="/about">More about me</Action></div><dl><dt>Discipline</dt><dd>Electronics & Communication Engineering</dd><dt>Based at</dt><dd>RCOEM, Nagpur</dd><dt>CGPA</dt><dd>8.77 / 10</dd><dt>Graduation</dt><dd>2027</dd><dt>Interests</dt><dd>Embedded systems, IoT, automotive electronics and product development</dd></dl></div>
     </Section>
     <Section label="02 / THINGS I’VE BUILT" title={<>SELECTED <em>WORK.</em></>}>
-      <div className="featured">{projects.slice(0,3).map((project,index) => <Feature key={project.slug} item={project} index={index} />)}</div>
-      <Action to="/work" data-cursor="EXPLORE">Explore all work</Action>
+      <div className="featured">{featuredProjects.map((project,index) => <Feature key={project.slug} item={project} index={index} />)}</div>
+      <Action to="/work" data-cursor="EXPLORE">View work archive</Action>
     </Section>
-    <Section label="03 / WHAT I DO" title={<>THINGS I <em>CAN BUILD.</em></>} tone="forest"><Capabilities /></Section>
+    <Section label="03 / WHAT I DO" title={<>THINGS I <em>CAN BUILD.</em></>} tone="warm"><Capabilities /></Section>
     <Section label="04 / WHERE I’VE WORKED" title="EXPERIENCE."><Experience /></Section>
-    <Section label="05 / THE FOUNDATION" title={<>ALWAYS <em>LEARNING.</em></>} tone="light"><Education /></Section>
+    <Section label="05 / THE FOUNDATION" title={<>ALWAYS <em>LEARNING.</em></>} tone="warm-neutral"><Education /></Section>
     <Section label="06 / MILESTONES" title={<>EARNED. <em>NOT CLAIMED.</em></>}><Certifications /></Section>
     <Section label="07 / IN PROGRESS" title={<>NEVER DONE <em>BUILDING.</em></>}>
       <div className="list">{current.map(project => <article key={project.slug}><p className="kicker">{project.status}</p><div><h3>{project.title}</h3><p>{project.description}</p>{project.updated && <time dateTime={project.updated}>{project.updated}</time>}</div><Action to={`/work/${project.slug}`}>View project</Action></article>)}</div>
     </Section>
-    <Section label="08 / EXPERIMENTS" title={<>THE <em>LAB.</em></>} tone="forest">
-      <div className="archive">{experiments.slice(0,2).map((experiment,index) => <Feature key={experiment.slug} item={experiment} index={index} base="/lab" />)}</div><Action to="/lab">Enter the lab</Action>
-    </Section>
-    <Section label="09 / DOCUMENTING THE PROCESS" title={<>UNFILTERED <em>NOTES.</em></>}><ArticleRows items={publishedArticles().slice(0,3)} /><Action to="/journal">Read the journal</Action></Section>
     <Personal />
   </>
 }

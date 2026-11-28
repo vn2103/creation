@@ -8,8 +8,7 @@ export const profile = {
   personal: [],
   resume: null,
 }
-export const navigation = [['Home','/home'], ['About','/about'], ['Work','/work'], ['The Lab','/lab'], ['Journal','/journal'], ['Playground','/playground'], ['Services','/services'], ['Contact','/contact']]
-export const workCategories = ['Embedded Systems','Industrial IoT','Hardware & PCB','Software','Automation','Research','Product Concepts']
+export const navigation = [['Home','/home'], ['About','/about'], ['Work','/work'], ['Services','/services'], ['Contact','/contact']]
 export const labCategories = ['Hardware','Firmware','IoT','Sensors','Simulation','Product Concepts','Research']
 export const journalCategories = ['Embedded Systems','Electronics','Industrial IoT','Software','Automotive','Personal Thoughts','Engineering Lessons']
 
@@ -55,6 +54,8 @@ export const projects = [
     description:'A research concept exploring battery systems and the information used to understand their behaviour.', technologies:[],
   },
 ]
+
+export const featuredProjects = projects.slice(0, 4)
 
 export const experiments = [
   { slug:'stm32-peripherals', title:'STM32 Peripheral Experiments', category:'Firmware', tags:['Hardware','Firmware'], status:'Exploration', description:'A space to investigate how STM32 peripherals communicate with external components.', technologies:['STM32'], related:['modular-stm32-board'] },

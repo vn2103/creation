@@ -1,83 +1,62 @@
 import React, { Suspense, lazy, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
-import { Link, Route, Routes, useParams, useSearchParams } from 'react-router-dom'
-import { profile, projects, experiments, workCategories, labCategories, journalCategories, services, servicesAvailable } from './content'
+import { Route, Routes, useParams, useSearchParams } from 'react-router-dom'
+import { featuredProjects, profile, projects, services, servicesAvailable } from './content'
 import { Action, Artwork, Feature, Meta, PageHead, Portrait, Section, SocialLinks, Tags, number } from './ui'
-import { ArticleRows, Capabilities, Certifications, Education, Experience, Personal, publishedArticles, readingTime } from './Home'
+import { Capabilities, Certifications, Education, Experience, Personal } from './Home'
 
 const TechnicalMarkdown = lazy(() => import('./TechnicalMarkdown'))
 
 function About() {
   return <><Meta title="About" /><PageHead label="ABOUT / NAGPUR, INDIA" title={<>VINIT <em>BAGDE.</em></>} />
     <section className="about-lead wrap"><Portrait type="home" className="about-portrait" /><div><p className="kicker">THE ENGINEERING JOURNEY</p><h2>From circuits to connected systems.</h2><p>{profile.introduction}</p><p>{profile.approach}</p><Action to="/resume">View résumé</Action></div></section>
-    <Section label="EDUCATION" title={<>My <em>foundation.</em></>} tone="light"><Education /></Section>
+    <Section label="EDUCATION" title={<>My <em>foundation.</em></>} tone="warm-neutral"><Education /></Section>
     <Section label="PRACTICAL EXPERIENCE" title={<>Where I’ve <em>worked.</em></>}><Experience /></Section>
-    <Section label="CAPABILITIES & CURRENT LEARNING" title={<>What I <em>build.</em></>} tone="forest"><Capabilities /></Section>
+    <Section label="CAPABILITIES & CURRENT LEARNING" title={<>What I <em>build.</em></>} tone="warm"><Capabilities /></Section>
     <Section label="CERTIFICATIONS" title="Milestones."><Certifications /></Section>
     <Section label="ENGINEERING PHILOSOPHY" title={<>Start with <em>the problem.</em></>}><p className="short-copy">{profile.approach}</p><Action to="/contact">Start a conversation</Action></Section>
     <Personal />
   </>
 }
 
-function Filter({ categories, value, onChange, label }) {
-  return <div className="filters" role="group" aria-label={label}>{['All', ...categories].map(category => <button key={category} aria-pressed={value === category} onClick={() => onChange(category)}>{category}</button>)}</div>
-}
-
-function Archive({ lab = false }) {
-  const [params, setParams] = useSearchParams()
-  const items = lab ? experiments : projects
-  const categories = lab ? labCategories : workCategories
-  const selected = categories.includes(params.get('category')) ? params.get('category') : 'All'
-  const visible = items.filter(item => selected === 'All' || item.tags.includes(selected))
-  return <><Meta title={lab ? 'The Lab' : 'Work Archive'} />
-    <PageHead label={lab ? 'ENGINEERING LAB' : 'ENGINEERING / PROJECT INDEX'} title={lab ? <>EXPERIMENT. FAIL. <em>ITERATE.</em></> : <>WORK <em>ARCHIVE.</em></>}><p>{lab ? 'Experiments, prototypes and questions worth testing.' : 'Selected work spanning embedded electronics, industrial IoT and software.'}</p></PageHead>
-    <section className="wrap page-body">
-      <Filter categories={categories} value={selected} label={lab ? 'Experiment categories' : 'Project categories'} onChange={category => setParams(category === 'All' ? {} : { category }, { preventScrollReset:true })} />
-      <p className="kicker results" aria-live="polite">{visible.length} {lab ? 'experiments' : 'projects'}</p>
-      <div className="archive">{visible.map(item => <Feature key={item.slug} item={item} index={items.indexOf(item)} base={lab ? '/lab' : '/work'} />)}</div>
+function Archive() {
+  return <>
+    <Meta title="Work Archive" />
+    <PageHead label="ENGINEERING / PROJECT INDEX" title={<>WORK <em>ARCHIVE.</em></>}>
+      <p>Selected work spanning embedded electronics, industrial IoT and software.</p>
+    </PageHead>
+    <section className="wrap page-body" aria-label="Selected projects">
+      <div className="archive">
+        {featuredProjects.map((item, index) => <Feature key={item.slug} item={item} index={index} />)}
+      </div>
     </section>
   </>
 }
 
-function Detail({ lab = false }) {
+function Detail() {
   const { slug } = useParams()
-  const items = lab ? experiments : projects
-  const base = lab ? '/lab' : '/work'
-  const index = items.findIndex(item => item.slug === slug)
-  const item = items[index]
+  const index = projects.findIndex(item => item.slug === slug)
+  const item = projects[index]
   if (!item) return <NotFound />
+  const featuredIndex = featuredProjects.indexOf(item)
+  const previous = featuredIndex > 0 ? featuredProjects[featuredIndex - 1] : null
+  const next = featuredIndex >= 0 ? featuredProjects[featuredIndex + 1] : null
+  const related = featuredProjects.filter(project => item.related?.includes(project.slug))
   return <><Meta title={item.title} description={item.description} />
     <PageHead label={`${number(index)} / ${item.category}${item.status ? ' / '+item.status : ''}`} title={item.title}><p>{item.description}</p><Tags items={item.technologies} /></PageHead>
     <div className="wrap detail">
       <Artwork item={item} index={index} eager />
-      <section className="detail-row"><h2>{lab ? 'Purpose' : 'Overview'}</h2><div><p>{item.objective || item.description}</p>{item.collaborator && <p>Collaboration with {item.collaborator}.</p>}{item.date && <p>{item.date}</p>}{item.updated && <p>Updated <time dateTime={item.updated}>{item.updated}</time></p>}</div></section>
+      <section className="detail-row"><h2>Overview</h2><div><p>{item.objective || item.description}</p>{item.collaborator && <p>Collaboration with {item.collaborator}.</p>}{item.date && <p>{item.date}</p>}{item.updated && <p>Updated <time dateTime={item.updated}>{item.updated}</time></p>}</div></section>
       {item.architecture && <section className="detail-row"><h2>System overview</h2><ol className="flow" aria-label="Conceptual architecture">{item.architecture.map((step,i) => <li key={step}>{i > 0 && <ArrowRight size={16} aria-hidden="true" />}{step}</li>)}</ol></section>}
       {[['Implementation',item.implementation], ['Individual contribution',item.contribution], ['Testing and results',item.results], ['Observations',item.observations]].filter(([,text]) => text).map(([title,text]) => <section className="detail-row" key={title}><h2>{title}</h2><div><Suspense fallback={<p>Loading details…</p>}><TechnicalMarkdown>{text}</TechnicalMarkdown></Suspense></div></section>)}
       {item.gallery?.length > 0 && <section className="detail-row"><h2>Project media</h2><div className="detail-gallery">{item.gallery.map(asset => asset.type === 'video' ? <video key={asset.src} controls preload="none" src={asset.src} aria-label={asset.alt} /> : <img key={asset.src} src={asset.src} alt={asset.alt} loading="lazy" />)}</div></section>}
       {item.resources?.length > 0 && <section className="detail-row"><h2>Resources</h2><ul>{item.resources.map(resource => <li key={resource.href}><a href={resource.href}>{resource.label}</a></li>)}</ul></section>}
-      {item.related?.length > 0 && <section className="detail-row"><h2>Related work</h2><div className="inline-links">{projects.filter(project => item.related.includes(project.slug)).map(project => <Action key={project.slug} to={`/work/${project.slug}`}>{project.title}</Action>)}</div></section>}
-      <nav className="detail-nav" aria-label="Related entries"><Action to={base}>Back to {lab ? 'the lab' : 'work'}</Action>{index > 0 && <Action to={`${base}/${items[index-1].slug}`}>Previous {lab ? 'experiment' : 'project'}</Action>}{index + 1 < items.length && <Action to={`${base}/${items[index+1].slug}`}>Next {lab ? 'experiment' : 'project'}</Action>}</nav>
-    </div>
-  </>
-}
-
-function Journal() {
-  const [category, setCategory] = useState('All')
-  const items = publishedArticles().filter(article => category === 'All' || article.category === category)
-  return <><Meta title="Journal" /><PageHead label="TECHNICAL JOURNAL" title={<>UNFILTERED <em>NOTES.</em></>} /><div className="wrap page-body"><Filter categories={journalCategories} value={category} onChange={setCategory} label="Journal categories" /><ArticleRows items={items} /></div></>
-}
-
-function Article() {
-  const { slug } = useParams()
-  const items = publishedArticles()
-  const index = items.findIndex(item => item.slug === slug)
-  const article = items[index]
-  if (!article) return <NotFound />
-  return <><Meta title={article.title} description={article.description} /><PageHead label={`${article.category} / ${readingTime(article)} MIN READ`} title={article.title}><p>{article.author || profile.name} · <time dateTime={article.date}>{article.date}</time></p></PageHead>
-    <div className="wrap detail">
-      {article.image && <Artwork item={article} eager />}
-      <article className="prose"><Suspense fallback={<p>Loading article…</p>}><TechnicalMarkdown contents>{article.body}</TechnicalMarkdown></Suspense></article>
-      <nav className="detail-nav" aria-label="Article navigation"><Action to="/journal">Back to journal</Action>{index > 0 && <Action to={`/journal/${items[index-1].slug}`}>Previous article</Action>}{index + 1 < items.length && <Action to={`/journal/${items[index+1].slug}`}>Next article</Action>}</nav>
+      {related.length > 0 && <section className="detail-row"><h2>Related work</h2><div className="inline-links">{related.map(project => <Action key={project.slug} to={`/work/${project.slug}`}>{project.title}</Action>)}</div></section>}
+      <nav className="detail-nav" aria-label="Related projects">
+        <Action to="/work">Back to work</Action>
+        {previous && <Action to={`/work/${previous.slug}`}>Previous project</Action>}
+        {next && <Action to={`/work/${next.slug}`}>Next project</Action>}
+      </nav>
     </div>
   </>
 }
@@ -138,10 +117,6 @@ export default function Pages() {
     <Route path="about" element={<About />} />
     <Route path="work" element={<Archive />} />
     <Route path="work/:slug" element={<Detail />} />
-    <Route path="lab" element={<Archive lab />} />
-    <Route path="lab/:slug" element={<Detail lab />} />
-    <Route path="journal" element={<Journal />} />
-    <Route path="journal/:slug" element={<Article />} />
     <Route path="services" element={<Services />} />
     <Route path="contact" element={<Contact />} />
     <Route path="resume" element={<Resume />} />
